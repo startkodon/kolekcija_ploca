@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>#28 Kolekcija i istorijat gramofonskih ploča</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Gornja navigacija -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-disc" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong>Vinil Arhiv #28</strong>
+          <small>Katalog &amp; Istorijat</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="Glavna navigacija">
+        <a href="#katalog">Katalog</a>
+        <a href="#dodaj">Dodaj ploču</a>
+        <a href="#ocuvanje">Skala očuvanosti</a>
+        <a href="#istorijat">Istorijat</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero sekcija sa animiranom gramofonskom pločom -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Projektni zadatak #28 &bull; HTML / CSS / JS</span>
+          <h1>Kolekcija i istorijat gramofonskih ploča</h1>
+          <p class="hero-lead">
+            Digitalni katalog lične kolekcije vinila sa filtriranjem po žanrovima,
+            interaktivnom ocenom očuvanosti i trenutnim preračunom ukupne vrednosti
+            kolekcije na osnovu izabranog stanja svake ploče.
+          </p>
+          <div class="hero-actions">
+            <a href="#katalog" class="btn btn-primary">Otvori katalog</a>
+            <a href="#dodaj" class="btn btn-secondary">+ Dodaj novu ploču</a>
+          </div>
+          <p class="hero-note">
+            Napomena: početne osnovne vrednosti u EUR su ilustrativni primeri za demo katalog;
+            sve izmene stanja i dodate ploče čuvaju se lokalno u vašem pregledaču (<code>localStorage</code>).
+          </p>
+        </div>
+
+        <div class="turntable-showcase" aria-label="Prikaz gramofonske ploče">
+          <div class="platter-housing">
+            <div class="vinyl-disc is-spinning" id="heroVinyl">
+              <div class="vinyl-sheen"></div>
+              <div class="vinyl-label">
+                <span class="label-top">SIDE A &bull; 33&#8531; RPM</span>
+                <span class="label-title">VINIL<br>ARHIV</span>
+                <span class="label-bottom">STEREO &bull; LP</span>
+                <span class="spindle-hole"></span>
+              </div>
+            </div>
+            <div class="tonearm is-playing" id="heroTonearm" aria-hidden="true">
+              <div class="tonearm-pivot"></div>
+              <div class="tonearm-rod"></div>
+              <div class="tonearm-head"></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost" id="toggleSpinBtn" aria-pressed="true">
+            <span class="btn-indicator" aria-hidden="true"></span>
+            Pauziraj ploču
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI kartice za praćenje vrednosti uživo -->
+    <section class="kpi-section" aria-label="Statistika kolekcije">
+      <div class="container kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">Broj ploča (prikazano / ukupno)</span>
+          <strong class="kpi-value" id="kpiCount">0 / 0</strong>
+          <span class="kpi-sub" id="kpiGenreNote">Svi žanrovi</span>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Osnovna vrednost (prikazano)</span>
+          <strong class="kpi-value" id="kpiBaseValue">0,00 €</strong>
+          <span class="kpi-sub">Zbir bez primene koeficijenta</span>
+        </article>
+
+        <article class="kpi-card kpi-card-highlight">
+          <span class="kpi-label">Procenjena trenutna vrednost</span>
+          <strong class="kpi-value" id="kpiCurrentValue">0,00 €</strong>
+          <span class="kpi-sub" id="kpiDiffText">Razlika: 0,00 €</span>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Prosečan koeficijent očuvanosti</span>
+          <strong class="kpi-value" id="kpiAvgFactor">0%</strong>
+          <span class="kpi-sub" id="kpiAllTotal">Cela kolekcija: 0,00 €</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Glavni katalog sa filterima i tabelom -->
+    <section id="katalog" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Interaktivna tabela</span>
+            <h2>Katalog vinil kolekcije</h2>
+          </div>
+          <p class="section-desc">
+            Promenite stanje očuvanosti u bilo kom redu da biste videli kako JavaScript funkcija
+            odmah množi osnovnu vrednost koeficijentom stanja i osvežava zbir cele tabele.
+          </p>
+        </div>
+
+        <!-- Kontrole: filteri po žanru, pretraga, sortiranje -->
+        <div class="controls-panel">
+          <div class="genre-filters" id="genreFilters" role="group" aria-label="Filter po žanru">
+            <!-- Dinamički popunjava script.js -->
+          </div>
+
+          <div class="controls-row">
+            <div class="control-group search-group">
+              <label for="searchInput" class="sr-only">Pretraga kolekcije</label>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Pretraži izvođača, album, izdavača ili godinu..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="control-group">
+              <label for="sortSelect">Sortiranje</label>
+              <select id="sortSelect">
+                <option value="default">Podrazumevani redosled</option>
+                <option value="current-desc">Trenutna vrednost (opadajuće)</option>
+                <option value="current-asc">Trenutna vrednost (rastuće)</option>
+                <option value="base-desc">Osnovna vrednost (opadajuće)</option>
+                <option value="year-asc">Godina izdanja (najstarije)</option>
+                <option value="year-desc">Godina izdanja (najnovije)</option>
+                <option value="artist-asc">Izvođač (A–Ž)</option>
+                <option value="factor-desc">Očuvanost (najbolje prvo)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Brza demonstracija koeficijenata na svim prikazanim pločama -->
+          <div class="bulk-toolbar">
+            <span class="bulk-label">Brza simulacija stanja:</span>
+            <select id="bulkConditionSelect" aria-label="Izaberi stanje za brzu primenu">
+              <option value="M">Mint (M) — 100%</option>
+              <option value="NM">Near Mint (NM) — 95%</option>
+              <option value="VG+">Very Good Plus (VG+) — 85%</option>
+              <option value="VG" selected>Very Good (VG) — 70%</option>
+              <option value="G+">Good Plus (G+) — 50%</option>
+              <option value="G">Good (G) — 35%</option>
+              <option value="FP">Fair / Poor (F/P) — 15%</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" id="applyBulkBtn">
+              Primeni na prikazane
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="resetFiltersBtn">
+              Poništi filtere
+            </button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="resetCatalogBtn">
+              Vrati početni katalog
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabela kolekcije -->
+        <div class="table-wrapper">
+          <table class="vinyl-table" id="vinylTable">
+            <thead>
+              <tr>
+                <th scope="col">Album i izvođač</th>
+                <th scope="col">Žanr</th>
+                <th scope="col" class="num-col">Godina</th>
+                <th scope="col" class="num-col">Osnovna vrednost</th>
+                <th scope="col">Stanje očuvanosti</th>
+                <th scope="col" class="num-col">Koef.</th>
+                <th scope="col" class="num-col">Trenutna vrednost</th>
+                <th scope="col" class="action-col">Akcija</th>
+              </tr>
+            </thead>
+            <tbody id="vinylTableBody">
+              <!-- Redove generiše script.js -->
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" id="footerSummaryLabel">Ukupno (prikazano: 0 ploča)</td>
+                <td class="num-col" id="footerBaseSum">0,00 €</td>
+                <td colspan="2" class="num-col" id="footerAvgPct">Prosek: 0%</td>
+                <td class="num-col total-highlight" id="footerCurrentSum">0,00 €</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="empty-state hidden" id="emptyState">
+            <p>Nijedna ploča ne odgovara trenutnim filterima i pretrazi.</p>
+            <button type="button" class="btn btn-primary btn-sm" id="emptyResetBtn">
+              Prikaži sve ploče
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Forma za dodavanje nove ploče sa živim kalkulatorom -->
+    <section id="dodaj" class="section section-alt">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Upravljanje kolekcijom</span>
+            <h2>Dodaj novu ploču u katalog</h2>
+          </div>
+          <p class="section-desc">
+            Unesite podatke o novoj vinil ploči. Kalkulator ispod automatski prikazuje
+            procenjenu vrednost pre nego što je sačuvate u <code>localStorage</code>.
+          </p>
+        </div>
+
+        <form id="addRecordForm" class="record-form">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="inputTitle">Naziv albuma *</label>
+              <input type="text" id="inputTitle" placeholder="npr. Wish You Were Here" required maxlength="80">
+            </div>
+
+            <div class="form-field">
+              <label for="inputArtist">Izvođač / Bend *</label>
+              <input type="text" id="inputArtist" placeholder="npr. Pink Floyd" required maxlength="60">
+            </div>
+
+            <div class="form-field">
+              <label for="inputYear">Godina izdanja *</label>
+              <input type="number" id="inputYear" min="1887" max="2026" value="1975" required>
+            </div>
+
+            <div class="form-field">
+              <label for="inputGenre">Žanr *</label>
+              <select id="inputGenre" required>
+                <option value="Rock">Rock</option>
+                <option value="Ex-Yu Rock">Ex-Yu Rock</option>
+                <option value="Jazz">Jazz</option>
+                <option value="Soul / Funk">Soul / Funk</option>
+                <option value="Blues">Blues</option>
+                <option value="Elektronika">Elektronika</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="inputLabel">Izdavačka kuća / kat. broj</label>
+              <input type="text" id="inputLabel" placeholder="npr. Harvest — SHVL 814" maxlength="50">
+            </div>
+
+            <div class="form-field">
+              <label for="inputBasePrice">Osnovna vrednost (€) *</label>
+              <input type="number" id="inputBasePrice" min="1" max="50000" step="0.5" value="40" required>
+            </div>
+
+            <div class="form-field">
+              <label for="inputCondition">Stanje očuvanosti *</label>
+              <select id="inputCondition" required>
+                <option value="M">Mint (M) — 100%</option>
+                <option value="NM">Near Mint (NM) — 95%</option>
+                <option value="VG+" selected>Very Good Plus (VG+) — 85%</option>
+                <option value="VG">Very Good (VG) — 70%</option>
+                <option value="G+">Good Plus (G+) — 50%</option>
+                <option value="G">Good (G) — 35%</option>
+                <option value="FP">Fair / Poor (F/P) — 15%</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="inputNote">Kratka napomena</label>
+              <input type="text" id="inputNote" placeholder="npr. Gatefold omot, originalni unutrašnji omot" maxlength="90">
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <div class="live-formula-box" aria-live="polite">
+              <span class="formula-label">Provera formule uživo:</span>
+              <strong id="formPreviewFormula">40,00 € &times; 85% = 34,00 €</strong>
+            </div>
+            <button type="submit" class="btn btn-primary">Sačuvaj ploču u kolekciju</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Vodič kroz skalu očuvanosti -->
+    <section id="ocuvanje" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Standard ocenjivanja</span>
+            <h2>Skala očuvanosti i koeficijenti procene</h2>
+          </div>
+          <p class="section-desc">
+            Oznake prate Goldmine standard koji koristi i Discogs. Procentualni koeficijenti
+            ispod predstavljaju <strong>projektni model obračuna</strong> za ovaj kalkulator
+            (primer iz zadatka: Mint = 100%, VG = 70%). Na realnom tržištu polovnih ploča
+            (npr. prema Discogs / Goldmine vodiču), ocena VG+ okvirno vredi oko 50%, VG oko 25%,
+            a G/G+ oko 10–15% vrednosti Near Mint primerka.
+          </p>
+        </div>
+
+        <div class="grading-grid" id="gradingGuide">
+          <!-- Kartice generiše script.js iz jednog izvora istine (CONDITION_GRADES) -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Vremenska osa istorijata gramofonskih ploča -->
+    <section id="istorijat" class="section section-alt">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Od valjka do modernog vinila</span>
+            <h2>Istorijat gramofonskih ploča</h2>
+          </div>
+          <p class="section-desc">
+            Ključne prekretnice koje su oblikovale analogni zapis zvuka od kraja 19. veka
+            do današnjeg povratka vinil izdanja.
+          </p>
+        </div>
+
+        <ol class="timeline">
+          <li class="timeline-item">
+            <span class="timeline-year">1877</span>
+            <div class="timeline-card">
+              <h3>Edisonov fonograf</h3>
+              <p>
+                Tomas Alva Edison predstavlja prvi funkcionalni uređaj za snimanje i reprodukciju zvuka.
+                Umesto ravne ploče koristio je rotirajući valjak sa vertikalnim zapisom brazde.
+              </p>
+            </div>
+          </li>
+
+          <li class="timeline-item">
+            <span class="timeline-year">1887</span>
+            <div class="timeline-card">
+              <h3>Berlinerov gramofon i ravna ploča</h3>
+              <p>
+                Emil Berliner patentira gramofon i ravnu ploču sa bočnim (lateralnim) zapisom brazde
+                (američki patent br. 372,786 od 8. novembra 1887). Kasnije prelazi sa cinka i tvrde gume
+                na mešavinu šelaka, što omogućava masovnu serijsku proizvodnju.
+              </p>
+            </div>
+          </li>
+
+          <li class="timeline-item">
+            <span class="timeline-year">1948</span>
+            <div class="timeline-card">
+              <h3>Columbia LP (33&#8531; o/min)</h3>
+              <p>
+                Kompanija Columbia Records uvodi 12-inčnu (30 cm) i 10-inčnu (25 cm) vinil ploču od PVC-a
+                sa mikrobrazdom. Na 33&#8531; obrtaja u minuti jedna strana mogla je da nosi oko 23–25 minuta
+                muzike, čime je rođen savremeni albumski format.
+              </p>
+            </div>
+          </li>
+
+          <li class="timeline-item">
+            <span class="timeline-year">1949</span>
+            <div class="timeline-card">
+              <h3>RCA Victor singl (45 o/min)</h3>
+              <p>
+                RCA Victor odgovara 7-inčnom pločom na 45 obrtaja u minuti sa većim središnjim otvorom.
+                Posle kratkog „rata brzina“, LP postaje standard za albume, a 45 o/min za singlove.
+              </p>
+            </div>
+          </li>
+
+          <li class="timeline-item">
+            <span class="timeline-year">1958</span>
+            <div class="timeline-card">
+              <h3>RIAA stereo standard</h3>
+              <p>
+                Udruženje RIAA 25. marta 1958. usvaja Westrex 45/45 stereo sistem kao industrijski standard
+                za stereo ploče, dok PVC vinil potiskuje stare krte ploče na 78 obrtaja.
+              </p>
+            </div>
+          </li>
+
+          <li class="timeline-item">
+            <span class="timeline-year">1982–1983</span>
+            <div class="timeline-card">
+              <h3>Dolazak kompakt-diska (CD)</h3>
+              <p>
+                Sony i Philips u oktobru 1982. u Japanu (a u martu 1983. u Evropi i Severnoj Americi)
+                lansiraju digitalni Audio CD, čime započinje višedecenijski pad prodaje vinila.
+              </p>
+            </div>
+          </li>
+
+          <li class="timeline-item">
+            <span class="timeline-year">2007–2008</span>
+            <div class="timeline-card">
+              <h3>Record Store Day</h3>
+              <p>
+                Inicijativa nezavisnih prodavnica ploča osmišljena je 2007. godine, a prvi događaj održan je
+                19. aprila 2008. sa ekskluzivnim vinil izdanjima — ključni trenutak modernog povratka ploča.
+              </p>
+            </div>
+          </li>
+
+          <li class="timeline-item">
+            <span class="timeline-year">2022</span>
+            <div class="timeline-card">
+              <h3>Vinil ponovo prestiže CD</h3>
+              <p>
+                Prema godišnjem izveštaju RIAA za 2022. godinu, u SAD je prodato 41 milion vinil albuma
+                naspram 33 miliona CD-ova — prvi put od 1987. da je vinil nadmašio CD po broju prodatih primeraka.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>#28 Kolekcija i istorijat gramofonskih ploča</strong> — Projekat izrađen sa tri odvojena fajla:
+        <code>index.html</code>, <code>style.css</code> i <code>script.js</code>.
+      </p>
+      <p class="footer-meta">
+        Izvori podataka: Discogs (izdanja i Goldmine vodič), Library of Congress, DPMA i RIAA (2022).
+        Osnovne cene u katalogu su ilustrativne demo vrednosti.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Obaveštenje (Toast) -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
